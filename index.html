@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledgrly — Your Pocket Accountant</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --green: #00C48C;
+    --green-dark: #009E72;
+    --green-soft: #E6FAF5;
+    --ink: #0F1923;
+    --ink-mid: #3A4A58;
+    --ink-light: #8496A6;
+    --border: #E2E8EF;
+    --surface: #F6F9FB;
+    --white: #FFFFFF;
+    --red: #F04E37;
+    --red-soft: #FEF0EE;
+    --amber: #F5A623;
+    --amber-soft: #FEF7E8;
+    --blue: #3B82F6;
+    --blue-soft: #EFF6FF;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(15,25,35,.07);
+    --shadow-md: 0 4px 24px rgba(15,25,35,.11);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--green); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Sora', sans-serif; font-weight: 700; color: white; font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .lang-pill {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 0.78rem; font-weight: 500; color: var(--ink-mid);
+    cursor: pointer;
+  }
+
+  /* ─── LAYOUT ─── */
+  .layout { display: flex; flex: 1; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 220px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.88rem; font-weight: 500;
+    color: var(--ink-mid);
+    transition: all .15s;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--surface); color: var(--ink); }
+  .nav-item.active { background: var(--green-soft); color: var(--green-dark); }
+  .nav-item .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+  .nav-section-label {
+    font-size: 0.72rem; font-weight: 600; color: var(--ink-light);
+    text-transform: uppercase; letter-spacing: .08em;
+    padding: 16px 12px 6px;
+  }
+  .nav-spacer { flex: 1; }
+
+  /* ─── MAIN ─── */
+  .main {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    max-width: calc(100vw - 220px);
+  }
+
+  /* ─── VIEWS (hidden/shown) ─── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .page-title {
+    font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.5rem;
+    color: var(--ink);
+  }
+  .page-sub { font-size: 0.85rem; color: var(--ink-light); margin-top: 3px; }
+
+  /* ─── BUTTON ─── */
+  .btn {
+    border: none; border-radius: var(--radius-sm);
+    padding: 9px 18px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn-primary { background: var(--green); color: white; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-ghost { background: transparent; color: var(--ink-mid); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface); }
+  .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid #fdd; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ─── STAT CARDS ─── */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--ink-light); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .stat-value { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.65rem; color: var(--ink); line-height: 1; }
+  .stat-change { font-size: 0.78rem; margin-top: 6px; font-weight: 500; }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+  .stat-icon { font-size: 1.5rem; margin-bottom: 10px; }
+
+  /* ─── CHART ─── */
+  .chart-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .chart-title { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 1rem; }
+  canvas { width: 100% !important; }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 0.75rem; font-weight: 600; color: var(--ink-light); text-transform: uppercase; letter-spacing: .06em; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; font-size: 0.88rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface); }
+
+  /* ─── BADGE ─── */
+  .badge {
+    display: inline-flex; align-items: center;
+    border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600;
+  }
+  .badge-income { background: var(--green-soft); color: var(--green-dark); }
+  .badge-expense { background: var(--red-soft); color: var(--red); }
+  .badge-pending { background: var(--amber-soft); color: var(--amber); }
+  .badge-paid { background: var(--green-soft); color: var(--green-dark); }
+
+  /* ─── FORM ─── */
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--ink-mid); margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    font-size: 0.9rem; font-family: inherit; color: var(--ink);
+    background: var(--white); transition: border-color .15s; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,196,140,.1); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,25,35,.4); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 500; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--white); border-radius: var(--radius);
+    padding: 28px; width: 520px; max-width: 95vw;
+    box-shadow: var(--shadow-md); transform: translateY(12px); transition: transform .2s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.15rem; }
+  .modal-close { cursor: pointer; font-size: 1.3rem; color: var(--ink-light); background: none; border: none; }
+
+  /* ─── INVOICE ─── */
+  .invoice-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .invoice-meta { flex: 1; }
+  .invoice-client { font-weight: 600; font-size: 0.95rem; }
+  .invoice-detail { font-size: 0.8rem; color: var(--ink-light); margin-top: 3px; }
+  .invoice-amount { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.2rem; text-align: right; margin-right: 16px; }
+  .invoice-actions { display: flex; gap: 8px; }
+
+  /* ─── AI INSIGHT BOX ─── */
+  .ai-box {
+    background: linear-gradient(135deg, #0F1923 0%, #1C2E3E 100%);
+    border-radius: var(--radius); padding: 20px;
+    color: white; position: relative; overflow: hidden;
+  }
+  .ai-box::before {
+    content: '✦'; position: absolute; right: 20px; top: 16px;
+    font-size: 2rem; opacity: .15;
+  }
+  .ai-box-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; opacity: .5; margin-bottom: 10px; }
+  .ai-box-text { font-size: 0.93rem; line-height: 1.6; opacity: .9; }
+  .ai-loading { display: flex; align-items: center; gap: 8px; opacity: .6; font-size: 0.88rem; }
+  .dots::after { content: ''; animation: dots 1.2s infinite; }
+  @keyframes dots { 0%{content:'.'} 33%{content:'..'} 66%{content:'...'} }
+
+  /* ─── ZAKAT ─── */
+  .zakat-progress { height: 10px; background: var(--border); border-radius: 99px; margin: 10px 0; overflow: hidden; }
+  .zakat-bar { height: 100%; background: var(--green); border-radius: 99px; transition: width .4s; }
+
+  /* ─── WHATSAPP BOT ─── */
+  .wa-bubble {
+    background: #E7FFE5; border-radius: 0 12px 12px 12px;
+    padding: 10px 14px; font-size: 0.88rem; margin-bottom: 10px;
+    border: 1px solid #C3F0BE; max-width: 90%;
+  }
+  .wa-bubble.out {
+    background: var(--white); border-radius: 12px 0 12px 12px; margin-left: auto;
+    border-color: var(--border);
+  }
+  .wa-chat { padding: 16px; display: flex; flex-direction: column; gap: 4px; min-height: 200px; max-height: 280px; overflow-y: auto; }
+  .wa-time { font-size: 0.7rem; color: var(--ink-light); margin-bottom: 2px; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty { text-align: center; padding: 48px 20px; color: var(--ink-light); }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty-text { font-size: 0.9rem; }
+
+  /* ─── AI CHAT ─── */
+  .chat-wrap { display: flex; flex-direction: column; height: 420px; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .chat-msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; line-height: 1.5; }
+  .chat-msg.user { background: var(--green); color: white; align-self: flex-end; border-radius: 12px 12px 0 12px; }
+  .chat-msg.ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; border-radius: 12px 12px 12px 0; }
+  .chat-input-row { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--border); }
+  .chat-input-row input { flex: 1; }
+
+  /* ─── ALERT BANNER ─── */
+  .alert-banner {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 14px 16px; border-radius: var(--radius-sm);
+    margin-bottom: 12px; font-size: 0.87rem;
+  }
+  .alert-banner.warn { background: var(--amber-soft); border: 1px solid #FBDBA0; color: #92650A; }
+  .alert-banner.info { background: var(--blue-soft); border: 1px solid #BFDBFE; color: #1D4ED8; }
+  .alert-icon { font-size: 1rem; flex-shrink: 0; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { max-width: 100vw; padding: 16px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .chart-row { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">Ledgr<span>ly</span></div>
+  <div class="topbar-right">
+    <div class="lang-pill" onclick="cycleLang()">🌐 <span id="lang-label">English</span></div>
+    <div class="avatar">RA</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <button class="nav-item active" data-view="dashboard" onclick="showView('dashboard', this)"><span class="icon">📊</span> Dashboard</button>
+    <button class="nav-item" data-view="transactions" onclick="showView('transactions', this)"><span class="icon">💳</span> Transactions</button>
+    <button class="nav-item" data-view="invoices" onclick="showView('invoices', this)"><span class="icon">📄</span> Invoices</button>
+    <button class="nav-item" data-view="ai" onclick="showView('ai', this)"><span class="icon">✦</span> AI Insights</button>
+    <div class="nav-section-label">Islamic Finance</div>
+    <button class="nav-item" data-view="zakat" onclick="showView('zakat', this)"><span class="icon">☽</span> Zakat</button>
+    <div class="nav-section-label">Connect</div>
+    <button class="nav-item" data-view="whatsapp" onclick="showView('whatsapp', this)"><span class="icon">💬</span> WhatsApp Bot</button>
+    <div class="nav-spacer"></div>
+    <button class="nav-item" onclick="openExportModal()"><span class="icon">⬇</span> Export CSV</button>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Good morning, Rahul 👋</div>
+          <div class="page-sub">Here's your financial snapshot for June 2026</div>
+        </div>
+        <button class="btn btn-primary" onclick="openTxnModal()">+ Add Transaction</button>
+      </div>
+
+      <!-- Alerts -->
+      <div id="alert-area"></div>
+
+      <!-- Stats -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📈</div>
+          <div class="stat-label">Income This Month</div>
+          <div class="stat-value" id="stat-income">LKR 0</div>
+          <div class="stat-change up" id="stat-income-chg">–</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📉</div>
+          <div class="stat-label">Expenses This Month</div>
+          <div class="stat-value" id="stat-expense">LKR 0</div>
+          <div class="stat-change down" id="stat-expense-chg">–</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">Net Balance</div>
+          <div class="stat-value" id="stat-net">LKR 0</div>
+          <div class="stat-change" id="stat-net-chg">–</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📃</div>
+          <div class="stat-label">Unpaid Invoices</div>
+          <div class="stat-value" id="stat-invoices">0</div>
+          <div class="stat-change" id="stat-invoices-sub" style="color:var(--ink-light)">–</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="chart-row">
+        <div class="card">
+          <div class="chart-header">
+            <div class="chart-title">Income vs Expenses</div>
+            <div class="lang-pill">Last 6 months</div>
+          </div>
+          <canvas id="incomeExpenseChart" height="180"></canvas>
+        </div>
+        <div class="card">
+          <div class="chart-header"><div class="chart-title">Spending by Category</div></div>
+          <canvas id="categoryChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="chart-header">
+          <div class="chart-title">Recent Transactions</div>
+          <button class="btn btn-ghost" onclick="showView('transactions', document.querySelector('[data-view=transactions]'))">View all</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th></tr></thead>
+            <tbody id="recent-txn-table"><tr><td colspan="5"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No transactions yet. Add your first one!</div></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TRANSACTIONS ═══ -->
+    <div class="view" id="view-transactions">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Transactions</div>
+          <div class="page-sub">All income and expenses in one place</div>
+        </div>
+        <button class="btn btn-primary" onclick="openTxnModal()">+ Add Transaction</button>
+      </div>
+      <div class="card">
+        <div class="chart-header" style="margin-bottom:12px">
+          <input type="text" placeholder="🔍  Search transactions…" id="txn-search" style="width:280px" oninput="renderTransactions()">
+          <select id="txn-filter-type" onchange="renderTransactions()" style="width:140px">
+            <option value="">All types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th><th></th></tr></thead>
+            <tbody id="txn-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ INVOICES ═══ -->
+    <div class="view" id="view-invoices">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Invoices</div>
+          <div class="page-sub">Create and track professional invoices</div>
+        </div>
+        <button class="btn btn-primary" onclick="openInvoiceModal()">+ New Invoice</button>
+      </div>
+      <div id="invoice-list"></div>
+    </div>
+
+    <!-- ═══ AI INSIGHTS ═══ -->
+    <div class="view" id="view-ai">
+      <div class="page-header">
+        <div>
+          <div class="page-title">AI Insights</div>
+          <div class="page-sub">Your personal financial advisor — powered by Claude</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="chart-header">
+          <div class="chart-title">Monthly Financial Report Card</div>
+          <button class="btn btn-primary" id="generate-report-btn" onclick="generateAIReport()">✦ Generate Report</button>
+        </div>
+        <div class="ai-box" id="ai-report-box">
+          <div class="ai-box-label">AI Analysis</div>
+          <div class="ai-box-text" style="opacity:.4">Click "Generate Report" to get your AI-powered financial summary.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header" style="margin-bottom:0"><div class="chart-title">Ask Ledgrly Anything</div></div>
+        <div class="chat-wrap">
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg ai">Hi! I'm your AI financial assistant. Ask me anything about your finances — "Am I spending too much on food?", "How much did I earn this week?", "What's my biggest expense category?" — I'm here to help 🌟</div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Ask a question about your finances…" onkeydown="if(event.key==='Enter') sendChat()">
+            <button class="btn btn-primary" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ZAKAT ═══ -->
+    <div class="view" id="view-zakat">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Zakat Calculator ☽</div>
+          <div class="page-sub">Sharia-compliant financial tracking and Zakat calculation</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="chart-title" style="margin-bottom:16px">Zakat Eligibility</div>
+          <div class="form-group">
+            <label>Total Savings & Cash (LKR)</label>
+            <input type="number" id="zakat-savings" placeholder="0" oninput="calcZakat()">
+          </div>
+          <div class="form-group">
+            <label>Gold & Silver Value (LKR)</label>
+            <input type="number" id="zakat-gold" placeholder="0" oninput="calcZakat()">
+          </div>
+          <div class="form-group">
+            <label>Business Inventory Value (LKR)</label>
+            <input type="number" id="zakat-inventory" placeholder="0" oninput="calcZakat()">
+          </div>
+          <div class="form-group">
+            <label>Receivables (money owed to you) (LKR)</label>
+            <input type="number" id="zakat-receivables" placeholder="0" oninput="calcZakat()">
+          </div>
+          <div class="form-group">
+            <label>Debts (deducted from total) (LKR)</label>
+            <input type="number" id="zakat-debts" placeholder="0" oninput="calcZakat()">
+          </div>
+        </div>
+        <div class="card">
+          <div class="chart-title" style="margin-bottom:16px">Your Zakat Summary</div>
+          <div style="margin-bottom:16px">
+            <div style="font-size:.8rem;color:var(--ink-light);margin-bottom:4px">Nisab Threshold (85g gold ≈)</div>
+            <div style="font-weight:700;font-size:1.1rem">LKR 840,000</div>
+          </div>
+          <div style="margin-bottom:16px">
+            <div style="font-size:.8rem;color:var(--ink-light);margin-bottom:4px">Your Zakatable Wealth</div>
+            <div style="font-weight:700;font-size:1.1rem" id="zakat-total">LKR 0</div>
+          </div>
+          <div class="zakat-progress"><div class="zakat-bar" id="zakat-bar" style="width:0%"></div></div>
+          <div style="font-size:.78rem;color:var(--ink-light);margin-bottom:16px" id="zakat-pct-label">0% of Nisab</div>
+          <div id="zakat-result" style="padding:16px;border-radius:var(--radius-sm);background:var(--surface);text-align:center">
+            <div style="font-size:.8rem;color:var(--ink-light);margin-bottom:4px">Zakat Due (2.5%)</div>
+            <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:1.8rem;color:var(--green)" id="zakat-due">LKR 0</div>
+          </div>
+          <div style="margin-top:12px;font-size:.8rem;color:var(--ink-light);text-align:center" id="zakat-status-msg">Enter your assets above to check if you are eligible for Zakat.</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="chart-title" style="margin-bottom:12px">Transaction Halal/Haram Categorisation</div>
+        <div style="font-size:.85rem;color:var(--ink-light);margin-bottom:12px">Your transactions are automatically checked for common haram categories (alcohol, gambling, interest/riba). Review below:</div>
+        <div id="halal-table-wrap">
+          <div class="empty"><div class="empty-icon">☽</div><div class="empty-text">Add transactions to see Halal/Haram categorisation.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ WHATSAPP ═══ -->
+    <div class="view" id="view-whatsapp">
+      <div class="page-header">
+        <div>
+          <div class="page-title">WhatsApp Bot 💬</div>
+          <div class="page-sub">Log transactions using natural language — no typing into forms needed</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="chart-title" style="margin-bottom:16px">Try the Bot Simulator</div>
+          <div style="background:var(--surface);border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)">
+            <div style="background:#075E54;color:white;padding:12px 16px;font-weight:600;font-size:.9rem">📱 Ledgrly WhatsApp Bot</div>
+            <div class="wa-chat" id="wa-chat">
+              <div>
+                <div class="wa-time">Bot • Now</div>
+                <div class="wa-bubble">👋 Welcome to Ledgrly! Send me a message like:<br><br>
+                  <strong>"Spent 1500 LKR on groceries"</strong><br>
+                  <strong>"Got paid 25000 for website job"</strong><br>
+                  <strong>"I earned 5000 from delivery today"</strong>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:0;border-top:1px solid var(--border)">
+              <input type="text" id="wa-input" placeholder="Type a message…" style="border:none;border-radius:0;flex:1;padding:12px 14px" onkeydown="if(event.key==='Enter') sendWA()">
+              <button onclick="sendWA()" style="background:#25D366;border:none;padding:10px 18px;cursor:pointer;font-size:1.1rem">➤</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="chart-title" style="margin-bottom:12px">Example Commands</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="alert-banner info"><div class="alert-icon">💡</div><div>Try <strong>"Spent 2000 LKR on transport"</strong> to log an expense</div></div>
+            <div class="alert-banner info"><div class="alert-icon">💡</div><div>Try <strong>"Received 15000 from client Ramesh"</strong> to log income</div></div>
+            <div class="alert-banner info"><div class="alert-icon">💡</div><div>Try <strong>"Balance"</strong> to see your current balance</div></div>
+            <div class="alert-banner info"><div class="alert-icon">💡</div><div>Try <strong>"Report"</strong> to get a quick summary</div></div>
+          </div>
+          <div style="margin-top:20px;padding:14px;background:var(--surface);border-radius:var(--radius-sm);font-size:.82rem;color:var(--ink-light)">
+            Transactions logged via WhatsApp appear instantly in your Dashboard and Transactions view. No internet or app required for the core experience.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Add Transaction Modal -->
+<div class="modal-overlay" id="txn-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Transaction</div>
+      <button class="modal-close" onclick="closeTxnModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Type</label>
+      <select id="txn-type">
+        <option value="income">💚 Income</option>
+        <option value="expense">🔴 Expense</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Amount (LKR)</label>
+        <input type="number" id="txn-amount" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="txn-date">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" id="txn-desc" placeholder="e.g. Grocery shopping, Freelance payment">
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="txn-category">
+        <option value="Food & Groceries">🛒 Food & Groceries</option>
+        <option value="Transport">🚗 Transport</option>
+        <option value="Utilities">💡 Utilities</option>
+        <option value="Freelance">💼 Freelance / Client Work</option>
+        <option value="Sales">🛍 Product Sales</option>
+        <option value="Salary">💵 Salary</option>
+        <option value="Supplies">📦 Business Supplies</option>
+        <option value="Marketing">📣 Marketing</option>
+        <option value="Rent">🏠 Rent</option>
+        <option value="Medical">🏥 Medical</option>
+        <option value="Education">📚 Education</option>
+        <option value="Other">🔹 Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Notes (optional)</label>
+      <textarea id="txn-notes" placeholder="Any extra details…"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeTxnModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTxn()">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Invoice Modal -->
+<div class="modal-overlay" id="invoice-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">New Invoice</div>
+      <button class="modal-close" onclick="closeInvoiceModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Invoice #</label>
+        <input type="text" id="inv-number" placeholder="INV-001">
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="inv-due">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Client Name</label>
+      <input type="text" id="inv-client" placeholder="Client or company name">
+    </div>
+    <div class="form-group">
+      <label>Service / Description</label>
+      <input type="text" id="inv-desc" placeholder="e.g. Website design — May 2026">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Amount (LKR)</label>
+        <input type="number" id="inv-amount" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="inv-status">
+          <option value="pending">⏳ Pending</option>
+          <option value="paid">✅ Paid</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeInvoiceModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInvoice()">Create Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal" style="width:380px">
+    <div class="modal-header">
+      <div class="modal-title">Export Data</div>
+      <button class="modal-close" onclick="document.getElementById('export-modal').classList.remove('open')">✕</button>
+    </div>
+    <p style="font-size:.88rem;color:var(--ink-mid);margin-bottom:20px">Download your transactions as a CSV file. Your data is always yours — no lock-in.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="document.getElementById('export-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" onclick="exportCSV()">⬇ Download CSV</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/* ─────────────────────────────────────────
+   GLOBAL STATE
+───────────────────────────────────────── */
+let transactions = JSON.parse(localStorage.getItem('ldg_txns') || '[]');
+let invoices = JSON.parse(localStorage.getItem('ldg_inv') || '[]');
+let charts = {};
+let currentLang = 0;
+const langs = ['English','සිංහල','हिन्दी','اردو','বাংলা'];
+const NISAB = 840000; // LKR approx
+const HARAM_KEYWORDS = ['alcohol','beer','wine','liquor','gambling','bet','casino','interest','riba','pork','tobacco','cigarette'];
+
+/* ─────────────────────────────────────────
+   NAV
+───────────────────────────────────────── */
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'dashboard') { renderDashboard(); }
+  if (name === 'transactions') renderTransactions();
+  if (name === 'invoices') renderInvoices();
+  if (name === 'zakat') renderZakatHalal();
+}
+
+function cycleLang() {
+  currentLang = (currentLang + 1) % langs.length;
+  document.getElementById('lang-label').textContent = langs[currentLang];
+}
+
+/* ─────────────────────────────────────────
+   TRANSACTIONS
+───────────────────────────────────────── */
+function openTxnModal() {
+  document.getElementById('txn-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('txn-modal').classList.add('open');
+}
+function closeTxnModal() { document.getElementById('txn-modal').classList.remove('open'); }
+
+function saveTxn() {
+  const amount = parseFloat(document.getElementById('txn-amount').value);
+  const desc = document.getElementById('txn-desc').value.trim();
+  if (!amount || !desc) { alert('Please fill in amount and description.'); return; }
+  const txn = {
+    id: Date.now(),
+    type: document.getElementById('txn-type').value,
+    amount,
+    date: document.getElementById('txn-date').value,
+    desc,
+    category: document.getElementById('txn-category').value,
+    notes: document.getElementById('txn-notes').value
+  };
+  transactions.unshift(txn);
+  save();
+  closeTxnModal();
+  // Reset form
+  ['txn-amount','txn-desc','txn-notes'].forEach(id => document.getElementById(id).value = '');
+  renderDashboard();
+  showView('dashboard', document.querySelector('[data-view=dashboard]'));
+}
+
+function deleteTxn(id) {
+  transactions = transactions.filter(t => t.id !== id);
+  save();
+  renderTransactions();
+  renderDashboard();
+}
+
+function renderTransactions() {
+  const q = (document.getElementById('txn-search')?.value || '').toLowerCase();
+  const ft = document.getElementById('txn-filter-type')?.value || '';
+  let list = transactions.filter(t =>
+    (!q || t.desc.toLowerCase().includes(q) || t.category.toLowerCase().includes(q)) &&
+    (!ft || t.type === ft)
+  );
+  const tbody = document.getElementById('txn-table');
+  if (!tbody) return;
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No transactions found.</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(t => `
+    <tr>
+      <td>${formatDate(t.date)}</td>
+      <td><div style="font-weight:500">${t.desc}</div><div style="font-size:.75rem;color:var(--ink-light)">${t.notes||''}</div></td>
+      <td>${t.category}</td>
+      <td><span class="badge badge-${t.type}">${t.type==='income'?'Income':'Expense'}</span></td>
+      <td style="font-weight:600;color:${t.type==='income'?'var(--green)':'var(--red)'}">${t.type==='income'?'+':'−'}${fmt(t.amount)}</td>
+      <td><button class="btn btn-danger" style="padding:5px 10px;font-size:.78rem" onclick="deleteTxn(${t.id})">Delete</button></td>
+    </tr>`).join('');
+}
+
+/* ─────────────────────────────────────────
+   INVOICES
+───────────────────────────────────────── */
+function openInvoiceModal() {
+  const n = invoices.length + 1;
+  document.getElementById('inv-number').value = 'INV-' + String(n).padStart(3,'0');
+  const d = new Date(); d.setDate(d.getDate()+30);
+  document.getElementById('inv-due').value = d.toISOString().split('T')[0];
+  document.getElementById('invoice-modal').classList.add('open');
+}
+function closeInvoiceModal() { document.getElementById('invoice-modal').classList.remove('open'); }
+
+function saveInvoice() {
+  const amount = parseFloat(document.getElementById('inv-amount').value);
+  const client = document.getElementById('inv-client').value.trim();
+  if (!amount || !client) { alert('Please fill in client name and amount.'); return; }
+  invoices.unshift({
+    id: Date.now(),
+    number: document.getElementById('inv-number').value,
+    due: document.getElementById('inv-due').value,
+    client,
+    desc: document.getElementById('inv-desc').value,
+    amount,
+    status: document.getElementById('inv-status').value
+  });
+  save();
+  closeInvoiceModal();
+  renderInvoices();
+}
+
+function markInvoicePaid(id) {
+  const inv = invoices.find(i => i.id === id);
+  if (inv) { inv.status = 'paid'; save(); renderInvoices(); renderDashboard(); }
+}
+function deleteInvoice(id) {
+  invoices = invoices.filter(i => i.id !== id);
+  save(); renderInvoices(); renderDashboard();
+}
+
+function renderInvoices() {
+  const el = document.getElementById('invoice-list');
+  if (!el) return;
+  if (!invoices.length) {
+    el.innerHTML = '<div class="empty" style="margin-top:40px"><div class="empty-icon">📄</div><div class="empty-text">No invoices yet. Create your first professional invoice!</div></div>';
+    return;
+  }
+  el.innerHTML = invoices.map(inv => `
+    <div class="invoice-card">
+      <div class="invoice-meta">
+        <div class="invoice-client">${inv.client} <span style="font-weight:400;color:var(--ink-light);font-size:.82rem">#${inv.number}</span></div>
+        <div class="invoice-detail">${inv.desc} · Due ${formatDate(inv.due)}</div>
+      </div>
+      <div class="invoice-amount">${fmt(inv.amount)}</div>
+      <span class="badge badge-${inv.status==='paid'?'paid':'pending'}" style="margin-right:12px">${inv.status==='paid'?'✅ Paid':'⏳ Pending'}</span>
+      <div class="invoice-actions">
+        ${inv.status!=='paid'?`<button class="btn btn-primary" style="padding:7px 12px;font-size:.8rem" onclick="markInvoicePaid(${inv.id})">Mark Paid</button>`:''}
+        <button class="btn btn-ghost" style="padding:7px 12px;font-size:.8rem" onclick="downloadInvoice(${inv.id})">🖨 PDF</button>
+        <button class="btn btn-danger" style="padding:7px 10px;font-size:.8rem" onclick="deleteInvoice(${inv.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function downloadInvoice(id) {
+  const inv = invoices.find(i => i.id === id);
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <html><head><title>Invoice ${inv.number}</title>
+    <style>body{font-family:sans-serif;max-width:600px;margin:40px auto;color:#111}
+    .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px}
+    .logo{font-size:1.5rem;font-weight:800}
+    .logo span{color:#00C48C}
+    table{width:100%;border-collapse:collapse;margin:20px 0}
+    th,td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left}
+    th{background:#f6f9fb;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+    .total{text-align:right;font-size:1.2rem;font-weight:700;margin-top:16px}
+    .status{display:inline-block;padding:4px 14px;border-radius:20px;font-size:.8rem;font-weight:700;background:${inv.status==='paid'?'#e6faf5':'#fef7e8'};color:${inv.status==='paid'?'#009E72':'#F5A623'}}
+    </style></head>
+    <body>
+    <div class="head">
+      <div><div class="logo">Ledgr<span>ly</span></div><div style="color:#888;font-size:.85rem;margin-top:4px">hello@ledgrly.com</div></div>
+      <div style="text-align:right">
+        <div style="font-size:1.5rem;font-weight:800;color:#0F1923">INVOICE</div>
+        <div style="color:#888;margin-top:4px">${inv.number}</div>
+        <div style="margin-top:8px"><span class="status">${inv.status.toUpperCase()}</span></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:30px">
+      <div><div style="font-size:.75rem;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Bill To</div><div style="font-weight:600">${inv.client}</div></div>
+      <div style="text-align:right"><div style="font-size:.75rem;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Due Date</div><div style="font-weight:600">${formatDate(inv.due)}</div></div>
+    </div>
+    <table><thead><tr><th>Description</th><th style="text-align:right">Amount</th></tr></thead>
+    <tbody><tr><td>${inv.desc||'Services rendered'}</td><td style="text-align:right;font-weight:600">${fmt(inv.amount)}</td></tr></tbody>
+    </table>
+    <div class="total">Total Due: ${fmt(inv.amount)}</div>
+    <div style="margin-top:40px;padding-top:20px;border-top:1px solid #eee;font-size:.8rem;color:#888;text-align:center">
+      Thank you for your business · ledgrly.com · hello@ledgrly.com
+    </div>
+    </body></html>`);
+  win.document.close();
+  setTimeout(() => win.print(), 400);
+}
+
+/* ─────────────────────────────────────────
+   DASHBOARD
+───────────────────────────────────────── */
+function renderDashboard() {
+  const now = new Date();
+  const thisMonth = now.getMonth(); const thisYear = now.getFullYear();
+  const monthTxns = transactions.filter(t => {
+    const d = new Date(t.date); return d.getMonth()===thisMonth && d.getFullYear()===thisYear;
+  });
+  const income = monthTxns.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = monthTxns.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const net = income - expense;
+  const pendingInvs = invoices.filter(i=>i.status==='pending');
+  const pendingTotal = pendingInvs.reduce((s,i)=>s+i.amount,0);
+
+  document.getElementById('stat-income').textContent = fmt(income);
+  document.getElementById('stat-expense').textContent = fmt(expense);
+  document.getElementById('stat-net').textContent = fmt(net);
+  document.getElementById('stat-net').style.color = net>=0?'var(--green)':'var(--red)';
+  document.getElementById('stat-invoices').textContent = pendingInvs.length;
+  document.getElementById('stat-invoices-sub').textContent = pendingInvs.length ? fmt(pendingTotal)+' outstanding' : 'All paid';
+
+  // Alerts
+  const alertArea = document.getElementById('alert-area');
+  const alerts = [];
+  if (expense > income && income > 0) alerts.push({type:'warn',icon:'⚠️',msg:'Your expenses this month exceed your income. Consider reviewing your spending.'});
+  // Duplicate detection
+  const descs = transactions.map(t=>t.desc.toLowerCase().trim());
+  const dupes = descs.filter((d,i)=>descs.indexOf(d)!==i && descs.indexOf(d)<i+3);
+  if (dupes.length) alerts.push({type:'warn',icon:'🔍',msg:'Possible duplicate transaction detected: "'+transactions.find(t=>t.desc.toLowerCase()===dupes[0]).desc+'". Please review.'});
+  if (pendingInvs.length) alerts.push({type:'info',icon:'📄',msg:pendingInvs.length+' invoice(s) pending payment totalling '+fmt(pendingTotal)+'.'});
+  alertArea.innerHTML = alerts.map(a=>`<div class="alert-banner ${a.type}"><div class="alert-icon">${a.icon}</div><div>${a.msg}</div></div>`).join('');
+
+  // Recent txns
+  const recent = transactions.slice(0,5);
+  const tbody = document.getElementById('recent-txn-table');
+  if (!recent.length) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No transactions yet. Add your first one!</div></div></td></tr>';
+  } else {
+    tbody.innerHTML = recent.map(t=>`
+      <tr>
+        <td>${formatDate(t.date)}</td>
+        <td style="font-weight:500">${t.desc}</td>
+        <td>${t.category}</td>
+        <td><span class="badge badge-${t.type}">${t.type==='income'?'Income':'Expense'}</span></td>
+        <td style="font-weight:600;color:${t.type==='income'?'var(--green)':'var(--red)'}">${t.type==='income'?'+':'−'}${fmt(t.amount)}</td>
+      </tr>`).join('');
+  }
+
+  renderCharts();
+}
+
+/* ─────────────────────────────────────────
+   CHARTS
+───────────────────────────────────────── */
+function renderCharts() {
+  // Last 6 months
+  const months = [];
+  const incomeData = []; const expenseData = [];
+  for (let i=5;i>=0;i--) {
+    const d = new Date(); d.setMonth(d.getMonth()-i);
+    months.push(d.toLocaleString('default',{month:'short'}));
+    const m = d.getMonth(), y = d.getFullYear();
+    const mt = transactions.filter(t=>{const td=new Date(t.date);return td.getMonth()===m&&td.getFullYear()===y;});
+    incomeData.push(mt.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0));
+    expenseData.push(mt.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0));
+  }
+
+  if (charts.bar) charts.bar.destroy();
+  charts.bar = new Chart(document.getElementById('incomeExpenseChart'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        {label:'Income',data:incomeData,backgroundColor:'rgba(0,196,140,.75)',borderRadius:6,borderSkipped:false},
+        {label:'Expenses',data:expenseData,backgroundColor:'rgba(240,78,55,.65)',borderRadius:6,borderSkipped:false}
+      ]
+    },
+    options: {
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'#f0f0f0'},ticks:{callback:v=>'LKR '+v.toLocaleString()}}}
+    }
+  });
+
+  // Category pie
+  const cats = {};
+  transactions.filter(t=>t.type==='expense').forEach(t=>{cats[t.category]=(cats[t.category]||0)+t.amount;});
+  const catKeys = Object.keys(cats);
+  const colors = ['#00C48C','#3B82F6','#F5A623','#F04E37','#8B5CF6','#EC4899','#14B8A6','#F97316'];
+
+  if (charts.pie) charts.pie.destroy();
+  if (!catKeys.length) {
+    if (document.getElementById('categoryChart')) {
+      charts.pie = new Chart(document.getElementById('categoryChart'), {
+        type:'doughnut', data:{labels:['No data'],datasets:[{data:[1],backgroundColor:['#E2E8EF']}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+      });
+    }
+    return;
+  }
+  charts.pie = new Chart(document.getElementById('categoryChart'), {
+    type:'doughnut',
+    data:{labels:catKeys,datasets:[{data:catKeys.map(k=>cats[k]),backgroundColor:colors.slice(0,catKeys.length),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}}}
+  });
+}
+
+/* ─────────────────────────────────────────
+   AI INSIGHTS
+───────────────────────────────────────── */
+async function generateAIReport() {
+  const btn = document.getElementById('generate-report-btn');
+  const box = document.getElementById('ai-report-box');
+  btn.disabled = true; btn.textContent = 'Generating…';
+  box.innerHTML = '<div class="ai-box-label">AI Analysis</div><div class="ai-loading">Analysing your finances<span class="dots"></span></div>';
+
+  const income = transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const cats = {};
+  transactions.filter(t=>t.type==='expense').forEach(t=>{cats[t.category]=(cats[t.category]||0)+t.amount;});
+  const topCat = Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
+  const txnCount = transactions.length;
+  const pendingInvCount = invoices.filter(i=>i.status==='pending').length;
+
+  const prompt = `You are Ledgrly, an AI financial assistant for micro-businesses and gig workers in Asia. Analyse this user's financial data and write a friendly, encouraging monthly financial report card in 3–4 short paragraphs. Be specific with numbers. Use simple language (no jargon).
+
+Financial data:
+- Total income: LKR ${income.toLocaleString()}
+- Total expenses: LKR ${expense.toLocaleString()}
+- Net balance: LKR ${(income-expense).toLocaleString()}
+- Total transactions: ${txnCount}
+- Pending invoices: ${pendingInvCount}
+- Top expense category: ${topCat ? topCat[0]+' (LKR '+topCat[1].toLocaleString()+')' : 'None yet'}
+
+Provide: 1) A quick health score summary 2) Key observations 3) One actionable tip to improve their finances 4) An encouraging closing message. Keep it under 200 words.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c=>c.text||'').join('') || 'Could not generate report.';
+    box.innerHTML = `<div class="ai-box-label">AI Monthly Report</div><div class="ai-box-text">${text.replace(/\n/g,'<br>')}</div>`;
+  } catch(e) {
+    box.innerHTML = '<div class="ai-box-label">AI Analysis</div><div class="ai-box-text" style="opacity:.6">Unable to generate report. Please try again.</div>';
+  }
+  btn.disabled = false; btn.innerHTML = '✦ Generate Report';
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  const messages = document.getElementById('chat-messages');
+  messages.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+  messages.innerHTML += `<div class="chat-msg ai" id="chat-typing">Thinking<span class="dots"></span></div>`;
+  messages.scrollTop = messages.scrollHeight;
+
+  const income = transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const cats = {};
+  transactions.filter(t=>t.type==='expense').forEach(t=>{cats[t.category]=(cats[t.category]||0)+t.amount;});
+
+  const systemPrompt = `You are Ledgrly, a friendly AI financial assistant for micro-businesses and gig workers in Asia. Be concise, helpful, and encouraging. Always refer to amounts in LKR unless told otherwise. Answer only financial questions.
+
+Current user data:
+- Total income: LKR ${income.toLocaleString()}
+- Total expenses: LKR ${expense.toLocaleString()}
+- Net: LKR ${(income-expense).toLocaleString()}
+- Transactions: ${transactions.length}
+- Categories: ${JSON.stringify(cats)}
+- Pending invoices: ${invoices.filter(i=>i.status==='pending').length}
+
+Answer in 2-3 sentences max. Be specific with numbers where possible.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system:systemPrompt,
+        messages:[{role:'user',content:msg}]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(c=>c.text||'').join('') || 'Sorry, I couldn\'t respond right now.';
+    document.getElementById('chat-typing').outerHTML = `<div class="chat-msg ai">${reply}</div>`;
+  } catch(e) {
+    document.getElementById('chat-typing').outerHTML = '<div class="chat-msg ai">Sorry, I\'m having trouble connecting. Try again!</div>';
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
+/* ─────────────────────────────────────────
+   WHATSAPP BOT SIMULATOR
+───────────────────────────────────────── */
+async function sendWA() {
+  const input = document.getElementById('wa-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  const chat = document.getElementById('wa-chat');
+  chat.innerHTML += `<div style="text-align:right"><div class="wa-time" style="text-align:right">You • Now</div><div class="wa-bubble out">${msg}</div></div>`;
+  chat.scrollTop = chat.scrollHeight;
+
+  const prompt = `You are the Ledgrly WhatsApp bot for micro-businesses in Asia. Parse this natural language message and do ONE of:
+1. If it's a transaction (income/expense), extract: type (income/expense), amount in LKR, description, category. Reply confirming you logged it in a friendly 1-line message. Start reply with "[LOG:income:AMOUNT:DESCRIPTION:CATEGORY]" or "[LOG:expense:AMOUNT:DESCRIPTION:CATEGORY]".
+2. If they ask for "balance" or "report", reply with a short text summary (you have no real data, say "Check your Ledgrly app for live figures").
+3. Otherwise, reply helpfully in 1-2 lines.
+
+Categories: Food & Groceries, Transport, Utilities, Freelance, Sales, Salary, Supplies, Marketing, Rent, Medical, Education, Other
+Message: "${msg}"`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data = await res.json();
+    let reply = data.content?.map(c=>c.text||'').join('') || 'Got it!';
+
+    // Parse log command
+    const logMatch = reply.match(/\[LOG:(income|expense):(\d+(?:\.\d+)?):([^:]+):([^\]]+)\]/);
+    if (logMatch) {
+      const [,type,amount,desc,cat] = logMatch;
+      transactions.unshift({
+        id:Date.now(), type, amount:parseFloat(amount),
+        date: new Date().toISOString().split('T')[0],
+        desc: desc.trim(), category: cat.trim(), notes:'Via WhatsApp'
+      });
+      save();
+      reply = reply.replace(/\[LOG:[^\]]+\]\s*/,'');
+    }
+
+    chat.innerHTML += `<div><div class="wa-time">Bot • Now</div><div class="wa-bubble">${reply}</div></div>`;
+  } catch(e) {
+    chat.innerHTML += `<div><div class="wa-time">Bot • Now</div><div class="wa-bubble">Sorry, I'm offline right now. Try again!</div></div>`;
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ─────────────────────────────────────────
+   ZAKAT
+───────────────────────────────────────── */
+function calcZakat() {
+  const savings = parseFloat(document.getElementById('zakat-savings').value)||0;
+  const gold = parseFloat(document.getElementById('zakat-gold').value)||0;
+  const inventory = parseFloat(document.getElementById('zakat-inventory').value)||0;
+  const receivables = parseFloat(document.getElementById('zakat-receivables').value)||0;
+  const debts = parseFloat(document.getElementById('zakat-debts').value)||0;
+  const total = Math.max(0, savings+gold+inventory+receivables-debts);
+  const pct = Math.min(100,(total/NISAB)*100);
+  document.getElementById('zakat-total').textContent = fmt(total);
+  document.getElementById('zakat-bar').style.width = pct+'%';
+  document.getElementById('zakat-pct-label').textContent = Math.round(pct)+'% of Nisab';
+  if (total >= NISAB) {
+    const due = total*0.025;
+    document.getElementById('zakat-due').textContent = fmt(due);
+    document.getElementById('zakat-due').style.color = 'var(--green)';
+    document.getElementById('zakat-status-msg').textContent = '✅ You are eligible for Zakat this lunar year. The amount is due.';
+  } else {
+    document.getElementById('zakat-due').textContent = 'Not eligible';
+    document.getElementById('zakat-due').style.color = 'var(--ink-light)';
+    document.getElementById('zakat-status-msg').textContent = `Your wealth (${fmt(total)}) is below the Nisab threshold (${fmt(NISAB)}). Zakat is not yet obligatory.`;
+  }
+}
+
+function renderZakatHalal() {
+  const wrap = document.getElementById('halal-table-wrap');
+  if (!transactions.length) {
+    wrap.innerHTML = '<div class="empty"><div class="empty-icon">☽</div><div class="empty-text">Add transactions to see Halal/Haram categorisation.</div></div>';
+    return;
+  }
+  wrap.innerHTML = `<table>
+    <thead><tr><th>Description</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>${transactions.slice(0,20).map(t=>{
+      const haram = HARAM_KEYWORDS.some(k=>t.desc.toLowerCase().includes(k)||t.category.toLowerCase().includes(k));
+      return `<tr>
+        <td>${t.desc}</td>
+        <td>${t.category}</td>
+        <td>${fmt(t.amount)}</td>
+        <td><span class="badge" style="${haram?'background:#fef0ee;color:#f04e37':'background:var(--green-soft);color:var(--green-dark)'}">${haram?'⚠ Review':'✓ Halal'}</span></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+/* ─────────────────────────────────────────
+   EXPORT
+───────────────────────────────────────── */
+function openExportModal() { document.getElementById('export-modal').classList.add('open'); }
+function exportCSV() {
+  const header = ['Date','Description','Category','Type','Amount','Notes'];
+  const rows = transactions.map(t=>[t.date,t.desc,t.category,t.type,t.amount,t.notes||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+  const csv = [header.join(','),...rows].join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ledgrly-transactions.csv'; a.click();
+  document.getElementById('export-modal').classList.remove('open');
+}
+
+/* ─────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────── */
+function fmt(n) { return 'LKR ' + (n||0).toLocaleString('en-LK',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function formatDate(d) { if (!d) return '—'; return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }
+function save() {
+  localStorage.setItem('ldg_txns', JSON.stringify(transactions));
+  localStorage.setItem('ldg_inv', JSON.stringify(invoices));
+}
+
+/* ─────────────────────────────────────────
+   INIT — seed demo data
+───────────────────────────────────────── */
+function init() {
+  if (!transactions.length) {
+    const d = (offset) => {const d=new Date();d.setDate(d.getDate()-offset);return d.toISOString().split('T')[0];};
+    transactions = [
+      {id:1,type:'income',amount:45000,date:d(1),desc:'Website design — Colombo Foods',category:'Freelance',notes:'Full payment received'},
+      {id:2,type:'expense',amount:8500,date:d(2),desc:'Monthly office supplies',category:'Supplies',notes:''},
+      {id:3,type:'income',amount:12000,date:d(4),desc:'Logo design — Pathao driver referral',category:'Freelance',notes:''},
+      {id:4,type:'expense',amount:3200,date:d(5),desc:'Grocery shopping — Keells',category:'Food & Groceries',notes:''},
+      {id:5,type:'expense',amount:2800,date:d(6),desc:'Transport — monthly pass',category:'Transport',notes:''},
+      {id:6,type:'income',amount:8000,date:d(8),desc:'Social media management',category:'Freelance',notes:'Monthly retainer'},
+      {id:7,type:'expense',amount:1500,date:d(10),desc:'Mobile data recharge',category:'Utilities',notes:''},
+      {id:8,type:'expense',amount:4000,date:d(12),desc:'Restaurant dinner — client meeting',category:'Food & Groceries',notes:''},
+    ];
+    invoices = [
+      {id:1,number:'INV-001',due:d(-7),client:'Colombo Foods Ltd',desc:'Website redesign — May 2026',amount:85000,status:'paid'},
+      {id:2,number:'INV-002',due:d(-2),client:'Meesho Seller Co.',desc:'Product photography — 20 items',amount:32000,status:'pending'},
+      {id:3,number:'INV-003',due:d(-15),client:'Rahul Retail',desc:'Social media package — June 2026',amount:18000,status:'pending'},
+    ];
+    save();
+  }
+  renderDashboard();
+  renderInvoices();
+}
+
+init();
+</script>
+</body>
+</html>
